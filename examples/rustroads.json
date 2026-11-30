@@ -1,0 +1,74 @@
+{
+  "version": "0.3",
+  "scope": "game",
+  "title": "Rustroads",
+  "url": "https://rustroads.io/",
+  "updated": "2026-11-30",
+  "genre": "strategy",
+  "publisher": {
+    "name": "Rustroads Studio",
+    "contact": "rustroads.Studio@gmail.com"
+  },
+  "categories": {
+    "art2d": {
+      "level": 0,
+      "weight": 2
+    },
+    "art3d": null,
+    "animation": {
+      "level": 0,
+      "weight": 1
+    },
+    "design": {
+      "level": 0,
+      "weight": 3
+    },
+    "level": {
+      "level": 2,
+      "weight": 3,
+      "note": "Converting real maps from public library into scenarios (distribution of terrain)",
+      "tools": [
+        "Claude Opus 5.5"
+      ]
+    },
+    "writing": {
+      "level": 0,
+      "weight": 2
+    },
+    "music": null,
+    "sfx": null,
+    "voice": null,
+    "code": {
+      "level": 1,
+      "weight": 3,
+      "note": "Performance improvements in rendering and client sync",
+      "tools": [
+        "Claude Opus 5.5"
+      ]
+    },
+    "qa": {
+      "level": 0,
+      "weight": 2
+    },
+    "localization": null,
+    "marketing": {
+      "level": 0,
+      "weight": 1
+    }
+  },
+  "flags": {
+    "live_generation": false,
+    "ai_characters": false,
+    "guardrails": false,
+    "real_likeness": false,
+    "player_data_training": false,
+    "human_accountable": true
+  },
+  "display": {
+    "theme": "neutral",
+    "mode": "auto",
+    "variant": "compact",
+    "placement": "auto"
+  },
+  "grade": "B"
+}

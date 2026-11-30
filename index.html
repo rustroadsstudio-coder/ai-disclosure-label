@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Disclosure Label · Generator for games</title>
+<meta name="description" content="Create a clear, honest AI-use label for your game and embed it on your website. Free to use, source-available, runs entirely in your browser.">
+<!--
+  AI Disclosure Label — generator for games
+  A single self-contained HTML file. Open it in any browser: nothing is uploaded, nothing is tracked.
+  Free to use, including on commercial games. Source-available (MIT + Commons Clause). Contributions welcome.
+-->
+<style>
+  :root{
+    --bg:#f5f6f8; --panel:#ffffff; --ink:#15181d; --muted:#5f6672; --line:#e0e3e8; --soft:#f0f2f5;
+    --accent:#2B6CC4; --accent-ink:#ffffff; --warn:#9a5b00; --warn-bg:#fff6e5; --ok:#1f7a45; --ok-bg:#e8f6ee;
+    --radius:12px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  html{scroll-behavior:smooth;scroll-padding-top:80px}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5}
+  h1,h2,h3{margin:0}
+  button,input,select{font:inherit;color:inherit}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  code{background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:0 4px;font-size:12.5px}
+  a{color:var(--accent)}
+
+  /* Top bar */
+  .top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .top-in{max-width:1280px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+  .logo{display:flex}
+  .logo i{width:10px;height:22px;display:block}
+  .logo i:first-child{border-radius:4px 0 0 4px}.logo i:last-child{border-radius:0 4px 4px 0}
+  .brand h1{font-size:16px;letter-spacing:-.01em}
+  .brand small{display:block;color:var(--muted);font-size:12px;font-weight:400}
+  .actions{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{border:1px solid var(--line);background:var(--panel);padding:8px 14px;border-radius:9px;cursor:pointer;font-weight:600;font-size:13px;white-space:nowrap;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+  .btn:hover{border-color:#c5cad2}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .btn.primary:hover{filter:brightness(1.07)}
+  .btn.ghost{background:transparent}
+  .btn.sm{padding:5px 10px;font-size:12px}
+  .btn:focus-visible,.seg-ctl input:focus-visible+span,input:focus-visible,select:focus-visible,summary:focus-visible,.brk:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* Intro */
+  .intro{max-width:1280px;margin:0 auto;padding:20px 20px 0}
+  .intro-in{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px}
+  .intro h2{font-size:20px;letter-spacing:-.01em;margin-bottom:4px}
+  .intro p.lead{margin:0 0 14px;color:var(--muted);font-size:14.5px;max-width:860px}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;counter-reset:s;margin:0;padding:0;list-style:none}
+  .steps li{counter-increment:s;background:var(--soft);border-radius:10px;padding:12px 12px 12px 46px;position:relative;font-size:13px}
+  .steps li::before{content:counter(s);position:absolute;left:12px;top:11px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px}
+  .steps b{display:block;font-size:13.5px;margin-bottom:2px}
+  @media (max-width:900px){.steps{grid-template-columns:1fr 1fr}}
+  @media (max-width:560px){.steps{grid-template-columns:1fr}}
+  details.how{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+  details.how summary{cursor:pointer;font-weight:700;font-size:13.5px}
+  details.how .how-in{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:13px;color:var(--ink)}
+  details.how .how-in p{margin:0 0 8px}
+  details.how .formula{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--soft);border-radius:8px;padding:8px 10px;font-size:12.5px;margin:6px 0 8px}
+  @media (max-width:760px){details.how .how-in{grid-template-columns:1fr}}
+
+  /* Layout */
+  .wrap{max-width:1280px;margin:0 auto;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) 460px;gap:20px;align-items:start}
+  @media (max-width:1000px){.wrap{grid-template-columns:1fr}.side{position:static!important}}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:16px}
+  .panel>h2{font-size:15px;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+  .panel>h2 .n{width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;display:inline-grid;place-items:center;font-size:12px;font-weight:800;flex:none}
+  .panel>p.sub{margin:0 0 14px;color:var(--muted);font-size:13px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
+  @media (max-width:640px){.grid2{grid-template-columns:1fr}}
+  label.f{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;color:var(--muted)}
+  label.f input,label.f select{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;font-size:14px;font-weight:400;color:var(--ink)}
+  label.f .req{color:#c0392b}
+  label.f small{font-weight:400;font-size:11.5px}
+  label.f.wide{grid-column:1/-1}
+
+  /* Categories */
+  .cat{border-top:1px solid var(--line);padding:14px 0}
+  .cat:first-of-type{border-top:0;padding-top:4px}
+  .cat-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+  .cat-name{font-weight:700;font-size:14px}
+  .cat-hint{color:var(--muted);font-size:12px}
+  .cat-ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .seg-ctl{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#fff}
+  .seg-ctl label{position:relative;cursor:pointer}
+  .seg-ctl input{position:absolute;opacity:0;pointer-events:none}
+  .seg-ctl span{display:block;min-width:34px;padding:6px 8px;text-align:center;font-weight:700;font-size:13px;border-left:1px solid var(--line);color:var(--muted)}
+  .seg-ctl label:first-child span{border-left:0;font-weight:600;font-size:11px;padding-top:7px}
+  .seg-ctl input:checked+span{color:var(--sel-fg,#fff);background:var(--sel-bg,var(--ink))}
+  .seg-ctl.locked{opacity:.75}
+  .seg-ctl.locked label{cursor:not-allowed}
+  .seg-ctl.sm span{min-width:28px;padding:3px 6px;font-size:12px}
+  .seg-ctl.sm label:first-child span{padding-top:4px}
+  .cat select.w{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff;font-size:13px}
+  .cat-extra{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin-top:10px}
+  .cat-extra input{border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:13px;width:100%}
+  @media (max-width:640px){.cat-extra{grid-template-columns:1fr}}
+  .cat.is-na .cat-extra,.cat.is-na .brk,.cat.is-na .subs{display:none}
+  .cat.is-na .cat-name{color:var(--muted)}
+  .cat-level{font-size:12px;color:var(--muted);margin-top:6px}
+  .cat.is-na .cat-level{display:none}
+  .brk{margin-top:8px;border:0;background:none;color:var(--accent);font-weight:600;font-size:12.5px;cursor:pointer;padding:2px 0}
+  .subs{margin-top:6px;background:var(--soft);border-radius:9px;padding:8px 12px}
+  .sub{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0;border-top:1px solid var(--line);font-size:13px}
+  .sub:first-child{border-top:0}
+  .subs p{margin:6px 0 0;font-size:11.5px;color:var(--muted)}
+
+  .legend{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:4px 0 8px}
+  .legend div{border-radius:8px;padding:8px;font-size:11.5px;line-height:1.3}
+  .legend b{display:block;font-size:15px}
+  .legend-note{font-size:12px;color:var(--muted);margin:0 0 14px}
+  @media (max-width:640px){.legend{grid-template-columns:1fr 1fr}}
+  .genre-note{font-size:12.5px;margin:-4px 0 12px;padding:8px 10px;border-radius:8px;background:var(--soft)}
+
+  /* Indicators */
+  .flag{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}
+  .flag:first-of-type{border-top:0}
+  .flag input{margin-top:3px;width:16px;height:16px;accent-color:var(--accent)}
+  .flag b{display:block;font-size:13.5px}
+  .flag small{color:var(--muted);font-size:12px}
+
+  /* Install panel */
+  .tabs{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;margin-bottom:12px;flex-wrap:wrap}
+  .tabs button{border:0;background:#fff;padding:7px 12px;font-size:13px;font-weight:600;cursor:pointer;color:var(--muted)}
+  .tabs button+button{border-left:1px solid var(--line)}
+  .tabs button[aria-selected="true"]{background:var(--ink);color:#fff}
+  .tab[hidden]{display:none}
+  ol.how-to{margin:0 0 12px;padding-left:20px;font-size:13.5px}
+  ol.how-to li{margin-bottom:6px}
+  .code{position:relative;margin:8px 0 12px}
+  .code pre{margin:0;background:#0f1218;color:#e6e9ef;border-radius:10px;padding:12px 74px 12px 14px;font-size:12px;line-height:1.5;overflow:auto;max-height:260px;white-space:pre}
+  .code .btn{position:absolute;top:8px;right:8px;background:#20252f;border-color:#353b47;color:#e6e9ef}
+  .code-label{font-size:12px;font-weight:700;color:var(--muted);margin-top:6px}
+  .row-btns{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+  table.attrs{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+  table.attrs th,table.attrs td{text-align:left;padding:7px 8px;border-top:1px solid var(--line);vertical-align:top}
+  table.attrs th{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);border-top:0}
+  .tip{background:var(--soft);border-radius:8px;padding:9px 11px;font-size:12.5px;margin-top:10px}
+  .tip>b:first-child{display:block;margin-bottom:2px}
+  textarea.summary{width:100%;min-height:190px;border:1px solid var(--line);border-radius:8px;padding:10px;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;resize:vertical;background:#fbfcfd}
+
+  /* Side panel */
+  .side{position:sticky;top:76px}
+  .stage{border-radius:var(--radius);border:1px solid var(--line);padding:22px;min-height:120px;transition:background .2s}
+  .stage.light{background:#ffffff}
+  .stage.dark{background:#0f1218;border-color:#0f1218}
+  .stage-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap}
+  .stage-bar h2{font-size:15px}
+  .toggle{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+  .toggle button{border:0;background:transparent;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;color:var(--muted)}
+  .toggle button[aria-pressed="true"]{background:var(--ink);color:#fff}
+  .score{margin-top:14px}
+  .score .big{display:flex;align-items:center;gap:12px}
+  .score .letter{width:44px;height:44px;border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:24px;flex:none}
+  .score .calc{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;color:var(--muted);margin-top:8px}
+  .score .floor{font-size:12.5px;margin-top:6px}
+  .warn{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:8px 10px;font-size:12.5px;margin-top:8px}
+  .okmsg{background:var(--ok-bg);color:var(--ok);border-radius:8px;padding:8px 10px;font-size:12.5px;margin-top:8px}
+  .hint{color:var(--muted);font-size:12px;margin-top:10px}
+  .side .next{margin-top:12px;width:100%;justify-content:center}
+
+  /* Modal */
+  .modal{position:fixed;inset:0;background:rgba(10,12,16,.6);display:none;z-index:50;padding:24px}
+  .modal.open{display:flex;flex-direction:column}
+  .modal-bar{display:flex;justify-content:space-between;align-items:center;color:#fff;margin-bottom:10px;gap:10px;flex-wrap:wrap}
+  .modal-bar b{font-size:14px}
+  .modal iframe{flex:1;width:100%;border:0;border-radius:12px;background:#fff}
+  .modal .toggle{background:#fff}
+  .modal .btn{color:var(--ink)}
+  #live{--aidl-max-width:100%}
+
+  .site-foot{max-width:1280px;margin:0 auto;padding:4px 20px 30px;color:var(--muted);font-size:12.5px;display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;transition:.2s;pointer-events:none;z-index:60}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+
+<!-- =====================================================================
+     <ai-disclosure-label> WEB COMPONENT
+     This exact code is what gets copied into the snippet you embed on your site.
+     It has no dependencies and renders inside a shadow root, so your site's CSS can't break it.
+     ===================================================================== -->
+<script id="aidl-component">
+(function () {
+  'use strict';
+  if (window.customElements && customElements.get('ai-disclosure-label')) return;
+
+  var VERSION = '0.3';
+  var CATS = ['art2d','art3d','animation','design','level','writing','music','sfx','voice','code','qa','localization','marketing'];
+  // Optional breakdown of each category. If any part is rated, the category's level is calculated from its parts.
+  var SUBS = {
+    art2d: [['concept', 'Concept art'], ['sprites', 'Sprites & illustrations'], ['ui', 'UI & icons'], ['backgrounds', 'Backgrounds']],
+    art3d: [['models', 'Models'], ['textures', 'Textures & materials'], ['environments', 'Environments & props']],
+    animation: [['characters', 'Character animation'], ['cutscenes', 'Cutscenes & cinematics'], ['vfx', 'Visual effects']],
+    design: [['mechanics', 'Mechanics & rules'], ['balance', 'Balance & economy'], ['progression', 'Progression & difficulty']],
+    level: [['maps', 'Maps & levels'], ['quests', 'Quests & missions'], ['encounters', 'Encounters & placement']],
+    writing: [['story', 'Story & lore'], ['dialogue', 'Dialogue'], ['ui_text', 'UI text & tutorials'], ['flavor', 'Item & flavor text']],
+    music: [['soundtrack', 'Soundtrack'], ['adaptive', 'Menu & adaptive music']],
+    sfx: [['effects', 'Effects'], ['ambience', 'Ambience'], ['ui_sounds', 'UI sounds']],
+    voice: [['characters', 'Character voices'], ['narration', 'Narration']],
+    code: [['gameplay', 'Gameplay code'], ['engine', 'Engine & tools'], ['network', 'Networking & servers'], ['optimization', 'Optimization & bug fixing']],
+    qa: [['playtest', 'Automated playtesting'], ['bugs', 'Bug finding & triage']],
+    localization: [['text', 'Text translation'], ['voices', 'Localized voices']],
+    marketing: [['video', 'Trailers & video'], ['images', 'Screenshots & capsule art'], ['copy', 'Store & press text'], ['social', 'Social media']]
+  };
+  // How much each category matters, by genre (3 = core, 2 = secondary, 1 = support), in CATS order. Only a starting point: every weight can be changed.
+  var GENRES = {
+    other:     ['Other / general',        [3,3,2,3,3,3,2,2,2,2,1,2,1]],
+    action:    ['Action & platformer',    [3,2,3,3,3,1,2,2,1,2,1,1,1]],
+    shooter:   ['Shooter',                [2,3,3,3,3,1,2,3,2,2,1,1,1]],
+    rpg:       ['RPG',                    [3,3,2,3,3,3,2,2,2,2,1,2,1]],
+    adventure: ['Adventure & narrative',  [3,2,2,2,2,3,2,2,3,1,1,2,1]],
+    vn:        ['Visual novel',           [3,1,1,1,1,3,2,1,2,1,1,3,1]],
+    strategy:  ['Strategy & simulation',  [2,2,1,3,3,2,2,2,1,3,2,2,1]],
+    puzzle:    ['Puzzle',                 [2,1,1,3,3,1,2,2,1,2,1,1,1]],
+    horror:    ['Horror',                 [3,3,3,2,3,3,3,3,2,1,1,2,1]],
+    rhythm:    ['Rhythm & music',         [2,2,2,3,3,1,3,2,1,2,1,1,1]],
+    sports:    ['Sports & racing',        [2,3,3,3,2,1,2,3,2,2,1,1,1]],
+    casual:    ['Casual & mobile',        [3,1,2,3,3,1,2,2,1,2,1,2,2]],
+    cards:     ['Card & board',           [3,1,1,3,1,2,2,1,1,2,1,2,1]],
+    sandbox:   ['Sandbox & survival',     [2,3,2,3,3,1,2,2,1,3,1,1,1]]
+  };
+  var THEMES = {
+    neutral: { bg:['#DCEBFA','#9CC3EE','#5A9AE0','#2B6CC4','#123F7A'], fg:['#0d2a4d','#0d2a4d','#0b1f3a','#ffffff','#ffffff'], accent:'#2B6CC4' },
+    classic: { bg:['#038141','#85BB2F','#FECB02','#EE8100','#E63E11'], fg:['#ffffff','#1f2d06','#3b2f00','#2b1700','#ffffff'], accent:'#038141' },
+    mono:    { bg:['#ECEDEF','#C5C8CD','#8E939B','#585D66','#24272C'], fg:['#1d2024','#1d2024','#101215','#ffffff','#ffffff'], accent:'#585D66' }
+  };
+  var TEXT = {
+    title: 'AI use', more: 'Show details', byCat: 'By area', weight: 'Weight', na: 'Not used', tap: 'Tap an area to see what AI did there.',
+    flags: 'Indicators', yes: 'yes', no: 'no', updated: 'Updated', how: 'How we use AI', tools: 'Tools', close: 'Close',
+    genre: 'Genre', preset: 'genre weights', custom: 'custom weights',
+    empty: 'No AI disclosure data',
+    weights: { 1: 'support', 2: 'secondary', 3: 'core' },
+    grades: {
+      A: ['Human-made', 'No AI, or only trivial uses (spellcheck, autocomplete).'],
+      B: ['AI-assisted', 'AI suggests or corrects; people create and decide.'],
+      C: ['Collaboration', 'AI generates parts or drafts; a person rewrites and validates everything.'],
+      D: ['AI-generated, supervised', 'AI generates most of it; a person reviews and fixes it.'],
+      E: ['AI-generated', 'AI generates almost everything; minimal or no human review.']
+    },
+    cats: {
+      art2d: ['2D art', 'Concept art, sprites, illustrations, UI'],
+      art3d: ['3D art', 'Models, textures, materials, environments'],
+      animation: ['Animation & VFX', 'Character animation, cutscenes, visual effects'],
+      design: ['Game design & systems', 'Mechanics, rules, balance, economy, progression'],
+      level: ['Level & world design', 'Maps, levels, quests, encounters'],
+      writing: ['Story & text', 'Story, dialogue, in-game text'],
+      music: ['Music', 'Soundtrack'],
+      sfx: ['Sound effects', 'Effects, ambience, UI sounds'],
+      voice: ['Voice acting', 'Character voices, narration, dubbing'],
+      code: ['Code', 'Game programming, engine, tools, servers'],
+      qa: ['Testing & QA', 'Playtesting, finding and fixing bugs'],
+      localization: ['Localization', 'Translation into other languages'],
+      marketing: ['Marketing & store', 'Trailer, screenshots, capsules, store page, social media']
+    },
+    flagNames: {
+      live_generation: ['Live generative AI during play', 'The game generates content with AI while you play (not pre-generated).'],
+      ai_characters: ['Conversational AI characters', 'You can talk to characters whose replies are generated by AI.'],
+      guardrails: ['Filters for live content', 'Safeguards against illegal or inappropriate live-generated content.'],
+      real_likeness: ['Real voices or faces recreated', 'AI recreates the voice or likeness of real people.'],
+      player_data_training: ['Trains on player data', 'Player data is used to train AI models.'],
+      human_accountable: ['Accountable human team', 'A named person or team answers for the content.']
+    }
+  };
+  var FLAGS = Object.keys(TEXT.flagNames);
+
+  var clampL = function (v) { return Math.max(0, Math.min(4, +v)); };
+  var rated = function (v) { return v !== null && v !== undefined && v !== ''; };
+  // A category's level: from its parts if any is rated (their average, but never more than one letter better than the worst part); otherwise its own level
+  function catLevel(c) {
+    if (!c) return null;
+    var ls = [];
+    if (c.subs) for (var k in c.subs) if (rated(c.subs[k])) ls.push(clampL(c.subs[k]));
+    if (ls.length) {
+      var avg = ls.reduce(function (a, b) { return a + b; }, 0) / ls.length, mx = Math.max.apply(null, ls);
+      return Math.max(Math.floor(avg + 0.5), mx - 1);
+    }
+    return rated(c.level) ? clampL(c.level) : null;
+  }
+  // Overall grade: weighted average of the category levels (A=0 … E=4), rounded to a letter.
+  // Floor rule: the grade can't be more than one letter better than the worst CORE (weight 3) category.
+  function compute(d) {
+    var cats = (d && d.categories) || {}, sw = 0, s = 0, worst = -1;
+    CATS.forEach(function (id) {
+      var l = catLevel(cats[id]); if (l === null) return;
+      var w = [1, 2, 3].indexOf(+cats[id].weight) >= 0 ? +cats[id].weight : 2;
+      sw += w; s += w * l;
+      if (w === 3 && l > worst) worst = l;
+    });
+    if (!sw) return null;
+    var S = s / sw;
+    var base = S < 0.5 ? 0 : S < 1.5 ? 1 : S < 2.5 ? 2 : S < 3.5 ? 3 : 4;
+    var idx = Math.max(base, worst - 1);
+    return { score: S, sum: s, weights: sw, base: base, index: idx, letter: 'ABCDE'.charAt(idx), floor: idx > base, worstPrimary: worst };
+  }
+  // Are the weights the ones suggested for the genre?
+  function presetWeights(d) {
+    var g = GENRES[d && d.genre]; if (!g) return false;
+    return CATS.every(function (id, i) { var c = d.categories && d.categories[id]; return !c || +c.weight === g[1][i]; });
+  }
+
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function safeUrl(u) { return /^https?:\/\//i.test(String(u || '')) ? String(u) : ''; }
+  function fmtDate(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+    if (!m) return '';
+    try { return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric' }); }
+    catch (e) { return iso; }
+  }
+
+  var CSS = '' +
+    ':host{display:inline-block;position:relative;max-width:100%;vertical-align:top;font-family:var(--aidl-font,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif);line-height:1.35;text-align:left}' +
+    '.w{position:relative;--bg:#ffffff;--fg:#15181d;--muted:#5f6672;--line:#dfe3e8;--soft:#eef1f4;color:var(--fg)}' +
+    '.w.dark{--bg:#161a21;--fg:#eef1f5;--muted:#9aa3af;--line:#2d333c;--soft:#222831}' +
+    'button{font:inherit;color:inherit}' +
+    '.badge{display:inline-flex;align-items:center;gap:10px;padding:6px 8px 6px 12px;border:1px solid var(--line);border-radius:var(--aidl-radius,12px);background:var(--bg);cursor:pointer;min-height:48px}' +
+    '.badge:hover{border-color:var(--muted)}' +
+    '.badge:focus-visible,.mini:focus-visible,.x:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}' +
+    '.lbl{font-weight:700;font-size:13px;white-space:nowrap}' +
+    '.scale{display:flex;align-items:center}' +
+    '.cell{width:24px;height:28px;display:grid;place-items:center;font-weight:700;font-size:13px}' +
+    '.cell:first-child{border-radius:6px 0 0 6px}.cell:last-child{border-radius:0 6px 6px 0}' +
+    '.cell.on{width:32px;height:38px;font-size:19px;border-radius:7px;box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--fg);position:relative;z-index:1}' +
+    '.mini{width:34px;height:34px;border-radius:50%;border:0;display:grid;place-items:center;font-weight:800;font-size:17px;cursor:pointer;box-shadow:0 0 0 1px var(--line)}' +
+    '.card{margin-top:8px;width:580px;max-width:var(--aidl-max-width,calc(100vw - 24px));border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:16px 18px;box-sizing:border-box}' +
+    '.full .card{margin-top:0}' +
+    '.hint{font-size:11.5px;color:var(--muted);margin:-2px 0 6px}' +
+    // the badge's card opens as a pop-up above or below, so the badge never moves
+    '.pop .card{position:absolute;z-index:2147483000;margin:0;max-height:calc(100vh - 90px);overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.25)}' +
+    '.pop.up .card{bottom:calc(100% + 8px)}.pop.down .card{top:calc(100% + 8px)}.pop.r .card{right:0}.pop.l .card{left:0}' +
+    '.head{display:flex;gap:14px;align-items:center}' +
+    '.big{width:58px;height:58px;border-radius:11px;font-size:32px;font-weight:800;display:grid;place-items:center;flex:none}' +
+    '.name{font-weight:700;font-size:16px}' +
+    '.desc{font-size:13px;margin-top:2px}' +
+    '.meta{font-size:12px;color:var(--muted);margin-top:3px}' +
+    '.x{margin-left:auto;align-self:flex-start;border:0;background:transparent;cursor:pointer;font-size:20px;line-height:1;color:var(--muted);padding:2px 6px;border-radius:6px}' +
+    '.sec{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}' +
+    '.sh{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700;margin-bottom:6px}' +
+    '.sh small{text-transform:none;letter-spacing:0;font-weight:400}' +
+    '.areas{display:flex;flex-direction:column;gap:1px}' +
+    '.ar{display:grid;grid-template-columns:30px minmax(0,1fr) 72px 14px;align-items:center;gap:10px;width:100%;padding:5px 8px;border:0;border-radius:8px;background:transparent;cursor:pointer;text-align:left;font-size:13.5px}' +
+    '.ar:hover,.ar[aria-expanded="true"]{background:var(--soft)}' +
+    '.ar:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}' +
+    '.tile{width:30px;height:24px;border-radius:6px;display:grid;place-items:center;font-weight:800;font-size:13px}' +
+    '.wtag{font-size:11px;color:var(--muted);text-align:right}' +
+    '.chev{color:var(--muted);font-size:13px;transition:transform .15s;text-align:center}' +
+    '.ar[aria-expanded="true"] .chev{transform:rotate(90deg)}' +
+    '.det{margin:2px 0 8px 48px;padding:6px 10px 8px;border-left:2px solid var(--line);font-size:12.5px}' +
+    '.det .lv{font-weight:700}' +
+    '.det p{margin:5px 0 0;color:var(--muted)}' +
+    '.prts{display:grid;grid-template-columns:24px minmax(0,1fr);gap:4px 8px;align-items:center;margin-top:7px}' +
+    '.prts .tile{width:24px;height:19px;font-size:11px;border-radius:5px}' +
+    '.unused{font-size:12px;color:var(--muted);margin:8px 0 0 8px}' +
+    '.inds{display:grid;grid-template-columns:1fr 1fr;gap:5px 16px;font-size:12.5px}' +
+    '.ind{display:grid;grid-template-columns:16px minmax(0,1fr);gap:6px;align-items:start}' +
+    '.ind b{font-weight:800}.ind.yes b{color:var(--acc)}.ind.no{color:var(--muted)}' +
+    '.w.dark .ind.yes b{filter:brightness(1.6)}' +
+    '@media (max-width:480px){.inds{grid-template-columns:1fr}.ar{grid-template-columns:30px minmax(0,1fr) 14px}.wtag{display:none}.det{margin-left:12px}}' +
+    '@media (max-width:480px){.lbl{font-size:12px}.cell{width:19px;height:24px;font-size:11px}.cell.on{width:27px;height:32px;font-size:16px}.badge{gap:7px;padding:5px 6px 5px 9px;min-height:40px}}' +
+    '.foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted)}' +
+    'a{color:var(--acc);text-decoration:underline;text-underline-offset:2px}' +
+    '.w.dark a{filter:brightness(1.5)}';
+
+  class AIDisclosureLabelElement extends HTMLElement {
+    static get observedAttributes() { return ['src', 'variant', 'theme', 'mode', 'placement']; }
+    constructor() {
+      super();
+      this._root = this.attachShadow({ mode: 'open' });
+      this._data = null;
+      this._open = false;
+      this._mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+      this._onMq = () => this.render();
+      // clicking anywhere outside the label closes its card
+      this._onDoc = (e) => { if (this._open && e.composedPath().indexOf(this) < 0) { this._open = false; this._dir = null; this._exp = null; this.render(); } };
+    }
+    set data(v) { this._data = v; this.render(); }
+    get data() { return this._data; }
+    connectedCallback() {
+      if (this._mq && this._mq.addEventListener) this._mq.addEventListener('change', this._onMq);
+      document.addEventListener('pointerdown', this._onDoc);
+      this._load();
+    }
+    disconnectedCallback() {
+      if (this._mq && this._mq.removeEventListener) this._mq.removeEventListener('change', this._onMq);
+      document.removeEventListener('pointerdown', this._onDoc);
+    }
+    attributeChangedCallback(name) {
+      if (!this.isConnected) return;
+      if (name === 'src') this._load(); else this.render();
+    }
+    // Data comes from the src="…json" attribute, or from a <script type="application/json"> inside the element.
+    _load() {
+      var src = this.getAttribute('src');
+      if (src) {
+        fetch(src).then(r => r.json()).then(j => { this._data = j; this.render(); })
+          .catch(e => { console.warn('[ai-disclosure-label] Could not load', src, e); this.render(); });
+        return;
+      }
+      var s = this.querySelector('script[type="application/json"]');
+      // the script may run before the browser has read the JSON inside the tag: try again once the page is parsed
+      if (!s && !this._data && document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => this._load(), { once: true });
+        return;
+      }
+      if (s && !this._data) {
+        try { this._data = JSON.parse(s.textContent); }
+        catch (e) { console.warn('[ai-disclosure-label] Invalid JSON', e); }
+      }
+      this.render();
+    }
+    // An HTML attribute wins over the "display" settings saved in the JSON.
+    _opt(name, def) {
+      var a = this.getAttribute(name);
+      var d = this._data && this._data.display && this._data.display[name];
+      return a || d || def;
+    }
+    render() {
+      var d = this._data, t = TEXT;
+      var th = THEMES[this._opt('theme', 'neutral')] || THEMES.neutral;
+      var variant = this._opt('variant', 'compact');
+      var mode = this._opt('mode', 'auto');
+      if (mode === 'auto') mode = this._mq && this._mq.matches ? 'dark' : 'light';
+      var r = compute(d);
+      var style = '<style>' + CSS + '</style>';
+      var wrapOpen = '<div class="w ' + mode + ' ' + esc(variant) + (variant === 'full' ? '' : ' pop') + '" style="--acc:' + th.accent + '">';
+      if (!r) { this._root.innerHTML = style + wrapOpen + '<span class="meta">' + t.empty + '</span></div>'; return; }
+
+      if (d.grade && d.grade !== r.letter) console.warn('[ai-disclosure-label] "grade" (' + d.grade + ') does not match the computed grade (' + r.letter + '). Showing ' + r.letter + '.');
+
+      var L = r.letter, gi = r.index, g = t.grades[L];
+      var colorFor = function (i) { return 'background:' + th.bg[i] + ';color:' + th.fg[i]; };
+      var aria = t.title + ': ' + L + ' – ' + g[0];
+
+      // Badge
+      var trigger = '';
+      if (variant === 'minimal') {
+        trigger = '<button class="mini" part="badge" style="' + colorFor(gi) + '" aria-expanded="false" aria-controls="card" aria-label="' + esc(aria + '. ' + t.more) + '" title="' + esc(aria) + '">' + L + '</button>';
+      } else if (variant !== 'full') {
+        var cells = 'ABCDE'.split('').map(function (x, i) {
+          return '<span class="cell' + (i === gi ? ' on' : '') + '" style="' + colorFor(i) + '">' + x + '</span>';
+        }).join('');
+        trigger = '<button class="badge" part="badge" aria-expanded="false" aria-controls="card" aria-label="' + esc(aria + '. ' + t.more) + '">' +
+          '<span class="lbl">' + t.title + '</span><span class="scale" aria-hidden="true">' + cells + '</span></button>';
+      }
+
+      // Detail card
+      var genre = GENRES[d.genre];
+      var meta = [d.title, d.publisher && d.publisher.name, genre ? t.genre + ': ' + genre[0] : ''].filter(Boolean).map(esc).join(' · ');
+      var date = fmtDate(d.updated);
+      if (date) meta += (meta ? ' · ' : '') + t.updated + ' ' + esc(date);
+
+      // areas: one aligned row each (letter, name, weight); clicking one opens its details. Unused areas go in one line at the end
+      var self = this, rows = '', unused = [];
+      CATS.forEach(function (id) {
+        if (!d.categories || !(id in d.categories)) return;
+        var c = d.categories[id], name = t.cats[id][0], lv = catLevel(c);
+        if (lv === null) { unused.push(name); return; }
+        var w = [1, 2, 3].indexOf(+c.weight) >= 0 ? +c.weight : 2, LL = 'ABCDE'.charAt(lv), open = self._exp === id;
+        var tools = c.tools && c.tools.length ? [].concat(c.tools).join(', ') : '';
+        var parts = (SUBS[id] || []).filter(function (s) { return c.subs && rated(c.subs[s[0]]); });
+        var tip = name + ': ' + LL + ' — ' + t.grades[LL][0] + (c.note ? '. ' + c.note : '');
+        rows += '<button class="ar" data-area="' + id + '" aria-expanded="' + open + '" title="' + esc(tip) + '">' +
+          '<span class="tile" style="' + colorFor(lv) + '">' + LL + '</span><span>' + esc(name) + '</span><span class="wtag">' + t.weights[w] + '</span><span class="chev" aria-hidden="true">›</span></button>';
+        if (open) rows += '<div class="det"><div><span class="lv">' + LL + ' — ' + esc(t.grades[LL][0]) + '.</span> ' + esc(t.grades[LL][1]) + '</div>' +
+          (parts.length ? '<div class="prts">' + parts.map(function (s) { var pl = clampL(c.subs[s[0]]); return '<span class="tile" style="' + colorFor(pl) + '">' + 'ABCDE'.charAt(pl) + '</span><span>' + esc(s[1]) + '</span>'; }).join('') + '</div>' : '') +
+          (c.note ? '<p>' + esc(c.note) + '</p>' : '') + (tools ? '<p>' + t.tools + ': ' + esc(tools) + '</p>' : '') + '</div>';
+      });
+
+      var chips = '', f = d.flags || {};
+      FLAGS.forEach(function (id) {
+        if (!(id in f)) return;
+        if (id === 'guardrails' && !f.live_generation && !f.ai_characters) return;
+        var on = !!f[id], n = t.flagNames[id];
+        chips += '<div class="ind ' + (on ? 'yes' : 'no') + '" title="' + esc(n[1]) + '"><b aria-hidden="true">' + (on ? '✓' : '✕') + '</b><span>' + esc(n[0]) +
+          '<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">: ' + (on ? t.yes : t.no) + '</span></span></div>';
+      });
+
+      var policy = safeUrl(d.policy_url);
+      var wNote = genre ? ' (' + (presetWeights(d) ? t.preset : t.custom) + ')' : '';
+      var card = '<div class="card" id="card" part="card" role="region" aria-label="' + esc(aria) + '"' + (variant === 'full' ? '' : ' hidden') + '>' +
+        '<div class="head"><div class="big" style="' + colorFor(gi) + '" aria-hidden="true">' + L + '</div>' +
+        '<div><div class="name">' + esc(g[0]) + '</div><div class="desc">' + esc(g[1]) + '</div>' + (meta ? '<div class="meta">' + meta + '</div>' : '') + '</div>' +
+        (variant === 'full' ? '' : '<button class="x" aria-label="' + t.close + '">×</button>') + '</div>' +
+        (rows || unused.length ? '<div class="sec"><div class="sh"><span>' + t.byCat + '</span><span>' + t.weight + ' <small>' + esc(wNote) + '</small></span></div>' +
+          (rows ? '<div class="hint">' + t.tap + '</div><div class="areas">' + rows + '</div>' : '') +
+          (unused.length ? '<div class="unused">' + t.na + ': ' + unused.map(esc).join(' · ') + '</div>' : '') + '</div>' : '') +
+        (chips ? '<div class="sec"><div class="sh"><span>' + t.flags + '</span></div><div class="inds">' + chips + '</div></div>' : '') +
+        '<div class="sec foot"><span>' + (policy ? '<a href="' + esc(policy) + '" target="_blank" rel="noopener">' + t.how + '</a>' : '') + '</span>' +
+        '<span>AI Disclosure Label v' + VERSION + '</span></div></div>';
+
+      this._root.innerHTML = style + wrapOpen + trigger + card + '</div>';
+
+      // Open / close: the card opens where there is more room (above or below the badge, towards the screen's center)
+      var btn = this._root.querySelector('.badge, .mini'), cardEl = this._root.getElementById('card'), wEl = this._root.querySelector('.w');
+      // where the card opens: below the badge if it fits, otherwise above (and it stays on that side while open)
+      var place = function () {
+        var rc = self.getBoundingClientRect(), pl = self._opt('placement', 'auto');
+        if (!self._dir) {
+          var h = cardEl.offsetHeight, below = window.innerHeight - rc.bottom - 12, above = rc.top - 12;
+          self._dir = pl === 'above' ? 'up' : pl === 'below' ? 'down' : (h <= below || below >= above ? 'down' : 'up');
+          self._side = rc.left + rc.width / 2 > window.innerWidth / 2 ? 'r' : 'l';
+        }
+        wEl.classList.toggle('up', self._dir === 'up'); wEl.classList.toggle('down', self._dir === 'down');
+        wEl.classList.toggle('r', self._side === 'r'); wEl.classList.toggle('l', self._side === 'l');
+      };
+      var setOpen = function (open, focusBack) {
+        self._open = open;
+        if (!btn) return;
+        if (!open) { self._dir = null; self._exp = null; }
+        cardEl.hidden = !open;
+        if (open) place();
+        btn.setAttribute('aria-expanded', String(open));
+        if (!open && focusBack) btn.focus();
+      };
+      this._root.querySelectorAll('.ar').forEach(function (a) {
+        a.addEventListener('click', function () { var id = a.dataset.area; self._exp = self._exp === id ? null : id; self.render();
+          var again = self._root.querySelector('.ar[data-area="' + id + '"]'); if (again) again.focus(); });
+      });
+      if (btn) {
+        btn.addEventListener('click', function () { setOpen(!self._open); });
+        var x = this._root.querySelector('.x');
+        if (x) x.addEventListener('click', function () { setOpen(false, true); });
+        wEl.addEventListener('keydown', function (e) { if (e.key === 'Escape' && self._open) setOpen(false, true); });
+        setOpen(this._open);
+      }
+    }
+  }
+
+  customElements.define('ai-disclosure-label', AIDisclosureLabelElement);
+  window.AIDisclosureLabel = { VERSION: VERSION, CATS: CATS, SUBS: SUBS, GENRES: GENRES, FLAGS: FLAGS, THEMES: THEMES, TEXT: TEXT, compute: compute, catLevel: catLevel, presetWeights: presetWeights };
+})();
+</script>
+
+<!-- ===================================================================== -->
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"><i style="background:#DCEBFA"></i><i style="background:#9CC3EE"></i><i style="background:#5A9AE0"></i><i style="background:#2B6CC4"></i><i style="background:#123F7A"></i></span>
+      <div><h1>AI Disclosure Label</h1><small>Generator for games · v0.3</small></div>
+    </div>
+    <div class="actions">
+      <a class="btn primary" href="#install">Get the code ↓</a>
+      <button class="btn ghost" id="btn-save" title="Download your answers as a .json file to keep editing later">Save progress</button>
+      <button class="btn ghost" id="btn-load" title="Open a .json file saved with “Save progress”">Load</button>
+      <button class="btn ghost" id="btn-reset">Start over</button>
+      <input type="file" id="file" accept="application/json,.json" class="sr" aria-hidden="true" tabindex="-1">
+    </div>
+  </div>
+</header>
+
+<section class="intro">
+  <div class="intro-in">
+    <h2>Tell players how your game uses AI — clearly and honestly</h2>
+    <p class="lead">Answer a few questions and get a small label for your website: a badge with a grade from <b>A</b> (human-made) to <b>E</b> (AI-generated) that opens a detailed breakdown by area. Everything runs in this page; nothing is uploaded. Your answers are kept in this browser until you start over.</p>
+    <ol class="steps">
+      <li><b>Describe your game</b>Title, studio and genre. The genre suggests how much each area matters.</li>
+      <li><b>Rate each area</b>Pick a level (A–E) for art, design, code… Break an area down into parts if one letter isn't enough.</li>
+      <li><b>Check the preview</b>The label on the right updates as you go. Click it to open the details.</li>
+      <li><b>Add it to your site</b>Copy one block of HTML and paste it where you want the label — your footer, press kit or about page.</li>
+    </ol>
+    <details class="how">
+      <summary>How is the grade calculated?</summary>
+      <div class="how-in">
+        <div>
+          <p>Each area gets a level from <b>A = 0</b> to <b>E = 4</b> and a weight: <b>core ×3</b>, <b>secondary ×2</b> or <b>support ×1</b>. The overall score is the weighted average:</p>
+          <div class="formula">S = Σ(level × weight) / Σ weight</div>
+          <p>It's rounded to the nearest letter: below 0.5 → A, below 1.5 → B, below 2.5 → C, below 3.5 → D, otherwise E. Areas marked <b>N/A</b> don't count.</p>
+          <p><b>Genre weights.</b> What matters most depends on the game: story is core in a visual novel, systems and code in a strategy game, music in a rhythm game. Choosing a genre sets suggested weights; you can change any of them, and the label shows whether you kept the genre's weights or used custom ones.</p>
+        </div>
+        <div>
+          <p><b>Floor rule.</b> A game can't hide heavy AI use in an important area behind lots of human-made minor ones: the overall grade can be at most <b>one letter better</b> than the worst <b>core</b> area. For example, if your story is a core area rated D, the label can't show better than C.</p>
+          <p><b>Breaking an area down.</b> Optionally, rate the parts of an area (for 2D art: concept art, sprites, UI, backgrounds). The area's letter is then their average, with the same idea: at most one letter better than its worst part. The parts are listed on the card.</p>
+          <p><b>Indicators</b> (live AI, AI characters, training on player data…) don't change the grade; they're shown on the card so players can see them at a glance.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<main class="wrap">
+  <div>
+    <section class="panel">
+      <h2><span class="n">1</span>Your game</h2>
+      <p class="sub">Shown at the top of the detail card.</p>
+      <div class="grid2">
+        <label class="f"><span>Game title <span class="req" aria-hidden="true">*</span></span><input id="f-title" placeholder="My Game" autocomplete="off"></label>
+        <label class="f">Studio or developer<input id="f-studio" placeholder="Studio name" autocomplete="off"></label>
+        <label class="f wide">Genre <small>Sets suggested weights for each area in step 2 (you can still change them).</small><select id="f-genre"></select></label>
+        <label class="f">Game website<input id="f-url" type="url" placeholder="https://…"></label>
+        <label class="f">Contact email<input id="f-contact" type="email" placeholder="hello@studio.com"></label>
+        <label class="f">Page explaining your AI use <small>Optional, recommended from grade C. Linked from the card.</small><input id="f-policy" type="url" placeholder="https://…/ai"></label>
+        <label class="f">Last updated<input id="f-updated" type="date"></label>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2><span class="n">2</span>AI use by area</h2>
+      <p class="sub">For each area, pick the level that best describes how AI was used, and how important that area is in your game. Choose <b>N/A</b> if the area doesn't exist in your game (for example, no voice acting).</p>
+      <div class="legend" id="legend"></div>
+      <p class="legend-note">Tip: rate the <i>final</i> content players see. AI used only for early brainstorming that was fully replaced usually means <b>A</b> or <b>B</b>. If an area mixes different uses (say, AI concept art but hand-drawn sprites), use <b>Break down into parts</b>.</p>
+      <div class="genre-note" id="genre-note"></div>
+      <div id="cats"></div>
+    </section>
+
+    <section class="panel">
+      <h2><span class="n">3</span>Indicators</h2>
+      <p class="sub">Tick the ones that are true for your game. They don't change the grade, but they're shown on the card.</p>
+      <div id="flags"></div>
+    </section>
+
+    <section class="panel">
+      <h2><span class="n">4</span>Appearance</h2>
+      <p class="sub">You can also change these later directly in your HTML (see the attributes table in step 5).</p>
+      <div class="grid2">
+        <label class="f">Colors
+          <select id="f-theme"><option value="neutral">Neutral (blue)</option><option value="classic">Classic (green to red, like nutrition labels)</option><option value="mono">Monochrome</option></select></label>
+        <label class="f">Light or dark
+          <select id="f-mode"><option value="auto">Automatic (follows the visitor's system)</option><option value="light">Always light</option><option value="dark">Always dark</option></select></label>
+        <label class="f">Format
+          <select id="f-variant"><option value="compact">Badge that opens on click</option><option value="full">Card always open</option><option value="minimal">Just the letter</option></select></label>
+        <label class="f">Where the details open
+          <select id="f-placement"><option value="auto">Automatic: below the badge if it fits, otherwise above</option><option value="above">Above the badge (good for footers)</option><option value="below">Below the badge</option></select></label>
+      </div>
+    </section>
+
+    <section class="panel" id="install">
+      <h2><span class="n">5</span>Add it to your website</h2>
+      <p class="sub">The label is a small, self-contained piece of HTML. It works on any site that lets you add custom HTML: a hand-made site, WordPress (Custom HTML block), Squarespace/Wix (Embed/Code block), GitHub Pages, Hugo, Jekyll, a game's web build… No account or external server needed.</p>
+      <div class="tabs" role="tablist" aria-label="Installation method">
+        <button role="tab" aria-selected="true" data-tab="one">One block (simplest)</button>
+        <button role="tab" aria-selected="false" data-tab="files">Separate files (several pages)</button>
+        <button role="tab" aria-selected="false" data-tab="text">Plain text (store pages)</button>
+      </div>
+
+      <div class="tab" data-panel="one">
+        <ol class="how-to">
+          <li>Click <b>Copy code</b> below (or <b>Download .html</b> to keep it as a file).</li>
+          <li>Open the page where you want the label — usually your site's <b>footer</b>, <b>press kit</b> or <b>about</b> page — and paste the block where the label should appear.</li>
+          <li>Publish. Visitors see the badge; clicking it opens the details, and clicking anywhere else closes them.</li>
+        </ol>
+        <div class="row-btns">
+          <button class="btn primary" id="btn-copy">Copy code</button>
+          <button class="btn" id="btn-download">Download .html</button>
+          <button class="btn" id="btn-preview">Preview on a sample website</button>
+        </div>
+        <div class="code-label">What you're pasting (the component script is included automatically, shortened here):</div>
+        <div class="code"><pre id="code-one"></pre></div>
+        <div class="tip"><b>Want it in a corner of the screen?</b>Wrap the block in <code>&lt;div style="position:fixed; right:12px; bottom:12px; z-index:30"&gt;…&lt;/div&gt;</code>. There's no room below, so with “Where the details open: automatic” the card opens upwards — the badge stays in place.</div>
+        <div class="tip"><b>Updating later</b>Come back to this page (your answers are saved in this browser, or use <b>Load</b> with the .json from <b>Save progress</b>), make your changes, copy the new block and replace the old one.</div>
+      </div>
+
+      <div class="tab" data-panel="files" hidden>
+        <ol class="how-to">
+          <li>Download the two files and upload them to your site, for example to the root folder:
+            <div class="row-btns" style="margin-top:6px">
+              <button class="btn primary" id="btn-dl-json">Download ai-disclosure.json</button>
+              <button class="btn" id="btn-dl-js">Download ai-disclosure-label.js</button>
+            </div></li>
+          <li>Load the script once, in the <code>&lt;head&gt;</code> of your pages (or before <code>&lt;/body&gt;</code>):</li>
+        </ol>
+        <div class="code"><pre id="code-script"></pre><button class="btn sm" data-copy="code-script">Copy</button></div>
+        <ol class="how-to" start="3">
+          <li>Put the tag wherever you want the label. Every page can point to the same file:</li>
+        </ol>
+        <div class="code"><pre id="code-tag"></pre><button class="btn sm" data-copy="code-tag">Copy</button></div>
+        <div class="tip"><b>Why use files?</b>You update <code>ai-disclosure.json</code> once and every page shows the new label. The JSON must be served from the same domain as your pages (or with CORS enabled), and the page must be opened over http(s), not as a local file.</div>
+      </div>
+
+      <div class="tab" data-panel="text" hidden>
+        <p style="margin:0 0 8px;font-size:13.5px">Some places don't allow custom HTML — store pages (Steam, itch.io, console stores), press releases, crowdfunding pages. Paste this plain-text version instead. On Steam, you can use it to fill in the <b>AI Generated Content Disclosure</b> in the Steamworks content survey, which is shown on your store page.</p>
+        <textarea class="summary" id="summary" readonly aria-label="Plain-text summary"></textarea>
+        <div class="row-btns"><button class="btn primary" id="btn-copy-text">Copy text</button></div>
+      </div>
+
+      <h3 style="font-size:13.5px;margin-top:14px">Change the look in your HTML</h3>
+      <p style="margin:4px 0 0;font-size:13px;color:var(--muted)">Add or edit these attributes on the <code>&lt;ai-disclosure-label&gt;</code> tag. They override the choices in step 4.</p>
+      <table class="attrs">
+        <thead><tr><th>Attribute</th><th>Values</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>variant</code></td><td><code>compact</code> · <code>full</code> · <code>minimal</code></td><td>Badge that opens on click · card always open · just the letter</td></tr>
+          <tr><td><code>placement</code></td><td><code>auto</code> · <code>above</code> · <code>below</code></td><td>Where the card opens. <code>auto</code>: below the badge if it fits, otherwise above</td></tr>
+          <tr><td><code>theme</code></td><td><code>neutral</code> · <code>classic</code> · <code>mono</code></td><td>Color scale of the grades</td></tr>
+          <tr><td><code>mode</code></td><td><code>auto</code> · <code>light</code> · <code>dark</code></td><td>Match the visitor's system, or force light/dark</td></tr>
+          <tr><td><code>src</code></td><td>URL of a .json file</td><td>Load the data from a file (see “Separate files”)</td></tr>
+        </tbody>
+      </table>
+      <div class="tip"><b>Fine-tuning with CSS</b>Set <code>--aidl-font</code>, <code>--aidl-radius</code> or <code>--aidl-max-width</code> on the tag, or style the parts with <code>ai-disclosure-label::part(badge)</code> and <code>::part(card)</code>.</div>
+    </section>
+  </div>
+
+  <aside class="side">
+    <section class="panel">
+      <div class="stage-bar">
+        <h2>Live preview</h2>
+        <div class="toggle" role="group" aria-label="Preview background">
+          <button type="button" data-bg="light" aria-pressed="true">Light page</button>
+          <button type="button" data-bg="dark" aria-pressed="false">Dark page</button>
+        </div>
+      </div>
+      <div class="stage light" id="stage"><ai-disclosure-label id="live"></ai-disclosure-label></div>
+      <p class="hint">This is what visitors will see. Click the badge to open the details, then click an area to see what AI did there. Here the details always open below; on your site, “Automatic” opens them above when there's no room below (for example, in a footer).</p>
+      <div class="score" id="score"></div>
+      <div id="warnings"></div>
+      <a class="btn primary next" href="#install">Done? Get the code ↓</a>
+    </section>
+  </aside>
+</main>
+
+<footer class="site-foot">
+  <span>AI Disclosure Label · <a href="https://github.com/rustroadsstudio-coder/ai-disclosure-label">free to use · source on GitHub</a> · runs entirely in your browser, nothing is uploaded.</span>
+  <span>This tool helps you describe your AI use; it is not legal advice.</span>
+</footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Preview on a sample website">
+  <div class="modal-bar">
+    <b>How it would look in the footer of a website (same code you copy)</b>
+    <div style="display:flex;gap:8px;align-items:center">
+      <div class="toggle" role="group" aria-label="Sample website style">
+        <button type="button" data-site="dark" aria-pressed="true">Dark site</button>
+        <button type="button" data-site="light" aria-pressed="false">Light site</button>
+      </div>
+      <button class="btn" id="btn-close">Close</button>
+    </div>
+  </div>
+  <iframe id="frame" title="Sample website preview"></iframe>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+  var A = window.AIDisclosureLabel;
+  var T = A.TEXT;
+  var STORE = 'aidl-generator-v0';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var LET = function (i) { return 'ABCDE'.charAt(i); };
+  var presetOf = function (genre, id) { var g = A.GENRES[genre] || A.GENRES.other; return g[1][A.CATS.indexOf(id)]; };
+
+  function today() {
+    var d = new Date(), p = function (n) { return String(n).padStart(2, '0'); };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+  function blankCat(id, genre) { return { level: 0, weight: presetOf(genre, id), note: '', tools: [], subs: {} }; }
+  function blank() {
+    var cats = {};
+    A.CATS.forEach(function (id) { cats[id] = blankCat(id, 'other'); });
+    var flags = {};
+    A.FLAGS.forEach(function (id) { flags[id] = id === 'human_accountable'; });
+    return {
+      version: A.VERSION, scope: 'game', title: '', url: '', updated: today(), genre: 'other',
+      publisher: { name: '', contact: '' }, policy_url: '',
+      categories: cats, flags: flags,
+      display: { theme: 'neutral', mode: 'auto', variant: 'compact', placement: 'auto' }
+    };
+  }
+  // Accepts files from older versions too (v0.1 had a language setting; v0.2 had no genre, parts or the newer areas)
+  function normalize(d) {
+    var b = blank();
+    d = d || {};
+    var out = Object.assign({}, b, d);
+    if (!A.GENRES[out.genre]) out.genre = 'other';
+    out.publisher = Object.assign({}, b.publisher, d.publisher || {});
+    out.display = Object.assign({}, b.display, d.display || {});
+    delete out.display.lang;
+    out.flags = Object.assign({}, b.flags, d.flags || {});
+    out.categories = {};
+    A.CATS.forEach(function (id) {
+      var has = d.categories && (id in d.categories), c = has ? d.categories[id] : blankCat(id, out.genre);
+      out.categories[id] = c === null ? null : Object.assign(blankCat(id, out.genre), c, { subs: Object.assign({}, c.subs || {}) });
+    });
+    out.version = A.VERSION;
+    return out;
+  }
+
+  var state;
+  var naMemory = {};            // remembers an area's answers when it's switched to N/A and back
+  var openSubs = {};            // which "Break down" panels are open
+  try { state = normalize(JSON.parse(localStorage.getItem(STORE))); } catch (e) { state = blank(); }
+  if (!state) state = blank();
+  A.CATS.forEach(function (id) { var c = state.categories[id]; if (c && Object.keys(c.subs || {}).length) openSubs[id] = true; });
+
+  // ---------- Build the form ----------
+  var th = A.THEMES.neutral;
+  $('legend').innerHTML = 'ABCDE'.split('').map(function (L, i) {
+    return '<div style="background:' + th.bg[i] + ';color:' + th.fg[i] + '"><b>' + L + '</b>' + esc(T.grades[L][0]) + '</div>';
+  }).join('');
+  $('f-genre').innerHTML = Object.keys(A.GENRES).map(function (k) { return '<option value="' + k + '">' + esc(A.GENRES[k][0]) + '</option>'; }).join('');
+
+  var seg = function (name, small, labelNA, titleNA, aria) {
+    return '<div class="seg-ctl' + (small ? ' sm' : '') + '" role="radiogroup" aria-label="' + esc(aria) + '">' +
+      '<label><input type="radio" name="' + name + '" value="na"><span title="' + esc(titleNA) + '">' + labelNA + '</span></label>' +
+      'ABCDE'.split('').map(function (L, i) {
+        return '<label style="--sel-bg:' + th.bg[i] + ';--sel-fg:' + th.fg[i] + '"><input type="radio" name="' + name + '" value="' + i + '"><span title="' + esc(L + ' — ' + T.grades[L][0] + ': ' + T.grades[L][1]) + '">' + L + '</span></label>';
+      }).join('') + '</div>';
+  };
+  $('cats').innerHTML = A.CATS.map(function (id) {
+    var n = T.cats[id];
+    var subs = (A.SUBS[id] || []).map(function (s) {
+      return '<div class="sub" data-sub="' + s[0] + '"><span>' + esc(s[1]) + '</span>' + seg('sub-' + id + '-' + s[0], true, '—', 'Not rated separately', 'AI level in ' + s[1]) + '</div>';
+    }).join('');
+    return '<div class="cat" data-cat="' + id + '">' +
+      '<div class="cat-head"><div><div class="cat-name">' + esc(n[0]) + '</div><div class="cat-hint">' + esc(n[1]) + '</div></div>' +
+      '<div class="cat-ctl">' + seg('lvl-' + id, false, 'N/A', 'Not applicable: this area doesn\'t exist in the game', 'AI level in ' + n[0]) +
+      '<select class="w" aria-label="Importance of ' + esc(n[0]) + '"><option value="3">Core (×3)</option><option value="2">Secondary (×2)</option><option value="1">Support (×1)</option></select></div></div>' +
+      '<div class="cat-level"></div>' +
+      '<div class="cat-extra"><input class="note" placeholder="Note (optional), e.g. “Early concept art with AI, all final art hand-drawn”" aria-label="Note for ' + esc(n[0]) + '">' +
+      '<input class="tools" placeholder="Tools (optional, comma-separated)" aria-label="Tools used for ' + esc(n[0]) + '"></div>' +
+      '<button type="button" class="brk" aria-expanded="false"></button>' +
+      '<div class="subs" hidden>' + subs + '<p>Rate only the parts you want to show separately; leave the rest on “—”. The area\'s letter is then calculated from the parts.</p></div>' +
+      '</div>';
+  }).join('');
+
+  $('flags').innerHTML = A.FLAGS.map(function (id) {
+    var n = T.flagNames[id];
+    return '<label class="flag"><input type="checkbox" data-flag="' + id + '"><span><b>' + esc(n[0]) + '</b><small>' + esc(n[1]) + '</small></span></label>';
+  }).join('');
+
+  // ---------- State → form ----------
+  function fill() {
+    $('f-title').value = state.title || '';
+    $('f-studio').value = state.publisher.name || '';
+    $('f-genre').value = state.genre;
+    $('f-url').value = state.url || '';
+    $('f-contact').value = state.publisher.contact || '';
+    $('f-policy').value = state.policy_url || '';
+    $('f-updated').value = state.updated || '';
+    $('f-theme').value = state.display.theme;
+    $('f-mode').value = state.display.mode;
+    $('f-variant').value = state.display.variant;
+    $('f-placement').value = state.display.placement || 'auto';
+    A.CATS.forEach(function (id) {
+      var el = document.querySelector('[data-cat="' + id + '"]'), c = state.categories[id], lv = A.catLevel(c);
+      var fromParts = !!(c && Object.keys(c.subs || {}).length);
+      el.querySelector('input[name="lvl-' + id + '"][value="' + (c === null ? 'na' : String(lv)) + '"]').checked = true;
+      el.querySelectorAll('input[name="lvl-' + id + '"]').forEach(function (r) { r.disabled = fromParts && r.value !== 'na'; });
+      el.querySelector('.seg-ctl').classList.toggle('locked', fromParts);
+      el.classList.toggle('is-na', c === null);
+      var w = c ? c.weight : (naMemory[id] ? naMemory[id].weight : presetOf(state.genre, id));
+      el.querySelector('select.w').value = String(w);
+      el.querySelector('select.w').disabled = c === null;
+      el.querySelector('.note').value = c ? c.note || '' : '';
+      el.querySelector('.tools').value = c && c.tools ? [].concat(c.tools).join(', ') : '';
+      var txt = '';
+      if (c && lv !== null) { var L = LET(lv); txt = (fromParts ? 'Calculated from the parts: ' : '') + L + ' — ' + T.grades[L][0] + ': ' + T.grades[L][1];
+        if (+w !== presetOf(state.genre, id)) txt += ' · Weight changed from the genre\'s suggestion (' + T.weights[presetOf(state.genre, id)] + ').'; }
+      el.querySelector('.cat-level').textContent = txt;
+      (A.SUBS[id] || []).forEach(function (s) {
+        var v = c && c.subs && c.subs[s[0]] != null ? String(c.subs[s[0]]) : 'na';
+        el.querySelector('input[name="sub-' + id + '-' + s[0] + '"][value="' + v + '"]').checked = true;
+      });
+      var open = !!openSubs[id], n = fromParts ? Object.keys(c.subs).length : 0;
+      el.querySelector('.subs').hidden = !open;
+      el.querySelector('.brk').setAttribute('aria-expanded', String(open));
+      el.querySelector('.brk').textContent = (open ? 'Hide parts ▴' : 'Break down into parts ▾') + (n ? ' (' + n + ' rated)' : '');
+    });
+    document.querySelectorAll('[data-flag]').forEach(function (cb) { cb.checked = !!state.flags[cb.dataset.flag]; });
+    var custom = A.CATS.some(function (id) { var c = state.categories[id]; return c && +c.weight !== presetOf(state.genre, id); });
+    $('genre-note').innerHTML = 'Weights suggested for <b>' + esc(A.GENRES[state.genre][0]) + '</b>' + (custom ? ' — <b>you changed some</b> (the card will say “custom weights”). <button type="button" class="brk" id="btn-reweight" style="margin:0">Restore the genre\'s weights</button>' : '. Change the genre in step 1, or any weight below.');
+    var rw = $('btn-reweight'); if (rw) rw.onclick = function () { applyGenre(state.genre); };
+  }
+  function applyGenre(g) {
+    state.genre = g;
+    A.CATS.forEach(function (id) { var c = state.categories[id]; if (c) c.weight = presetOf(g, id); if (naMemory[id]) naMemory[id].weight = presetOf(g, id); });
+    fill(); update(); toast('Weights set for ' + A.GENRES[g][0] + '.');
+  }
+
+  // ---------- Form → state ----------
+  function bind() {
+    var map = { 'f-title': function (v) { state.title = v; }, 'f-studio': function (v) { state.publisher.name = v; },
+      'f-url': function (v) { state.url = v; }, 'f-contact': function (v) { state.publisher.contact = v; },
+      'f-policy': function (v) { state.policy_url = v; }, 'f-updated': function (v) { state.updated = v; },
+      'f-theme': function (v) { state.display.theme = v; }, 'f-mode': function (v) { state.display.mode = v; },
+      'f-variant': function (v) { state.display.variant = v; }, 'f-placement': function (v) { state.display.placement = v; } };
+    Object.keys(map).forEach(function (id) {
+      $(id).addEventListener('input', function (e) { map[id](e.target.value.trim()); update(); });
+    });
+    $('f-genre').addEventListener('change', function (e) { applyGenre(e.target.value); });
+    $('cats').addEventListener('change', onCat);
+    $('cats').addEventListener('input', function (e) { if (e.target.matches('.note, .tools')) onCat(e); });
+    $('cats').addEventListener('click', function (e) {
+      var b = e.target.closest('.brk'); if (!b) return;
+      var id = b.closest('[data-cat]').dataset.cat; openSubs[id] = !openSubs[id]; fill();
+    });
+    $('flags').addEventListener('change', function (e) {
+      if (e.target.dataset.flag) { state.flags[e.target.dataset.flag] = e.target.checked; update(); }
+    });
+  }
+  function onCat(e) {
+    var box = e.target.closest('[data-cat]'); if (!box) return;
+    var id = box.dataset.cat, c = state.categories[id];
+    if (e.target.type === 'radio' && e.target.name.indexOf('sub-') === 0) {   // a part
+      var sid = e.target.closest('[data-sub]').dataset.sub;
+      if (!c) return;
+      if (e.target.value === 'na') delete c.subs[sid]; else c.subs[sid] = +e.target.value;
+      c.level = A.catLevel(c);
+      fill();
+    } else if (e.target.type === 'radio') {                                   // the whole area
+      if (e.target.value === 'na') {
+        if (c) naMemory[id] = c;
+        state.categories[id] = null;
+      } else {
+        var base = c || naMemory[id] || blankCat(id, state.genre);
+        state.categories[id] = Object.assign({}, base, { level: +e.target.value });
+      }
+      fill();
+    } else if (c) {
+      if (e.target.matches('select.w')) { c.weight = +e.target.value; fill(); }
+      if (e.target.matches('.note')) c.note = e.target.value;
+      if (e.target.matches('.tools')) c.tools = e.target.value.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+    }
+    update();
+  }
+
+  // ---------- Output ----------
+  function output() {
+    var d = JSON.parse(JSON.stringify(state));
+    var r = A.compute(d);
+    if (r) d.grade = r.letter; else delete d.grade;
+    if (!d.url) delete d.url;
+    if (!d.policy_url) delete d.policy_url;
+    if (!d.publisher.contact) delete d.publisher.contact;
+    A.CATS.forEach(function (id) {
+      var c = d.categories[id];
+      if (!c) return;
+      c.level = A.catLevel(c);                         // always stored, so other readers don't need the breakdown rule
+      if (!c.note) delete c.note;
+      if (!c.tools || !c.tools.length) delete c.tools;
+      if (!c.subs || !Object.keys(c.subs).length) delete c.subs;
+    });
+    return d;
+  }
+  var componentCode = function () { return $('aidl-component').textContent.trim(); };
+  function tagAttrs(d) { return 'theme="' + d.display.theme + '" mode="' + d.display.mode + '" variant="' + d.display.variant + '" placement="' + (d.display.placement || 'auto') + '"'; }
+  // The single block: the tag with its data inside, plus the component script
+  function snippet(short) {
+    var d = output();
+    var json = JSON.stringify(d, null, 2).replace(/</g, '\\u003c');
+    var name = d.title || 'my game';
+    return '<!-- ===== AI Disclosure Label v' + A.VERSION + ' · ' + name.replace(/--/g, '—') + ' ===== -->\n' +
+      '<!-- Paste this block where the label should appear (for example, in your footer). -->\n' +
+      '<!-- Options: theme="neutral|classic|mono" mode="auto|light|dark" variant="compact|full|minimal" placement="auto|above|below" -->\n' +
+      '<ai-disclosure-label ' + tagAttrs(d) + '>\n' +
+      '<script type="application/json">\n' + json + '\n<' + '/script>\n' +
+      '</ai-disclosure-label>\n' +
+      '<script>\n' + (short ? '/* …the label component (about 300 lines) is included here when you copy or download… */' : componentCode()) + '\n<' + '/script>\n' +
+      '<!-- ===== /AI Disclosure Label ===== -->\n';
+  }
+  // Plain-text version for places without HTML (store pages)
+  function summary() {
+    var d = output(), r = A.compute(d), lines = [];
+    if (!r) return 'Fill in at least one area to generate the summary.';
+    lines.push('AI USE: ' + r.letter + ' — ' + T.grades[r.letter][0]);
+    lines.push(T.grades[r.letter][1]);
+    lines.push('');
+    lines.push('By area (A = human-made … E = AI-generated):');
+    A.CATS.forEach(function (id) {
+      var c = d.categories[id], n = T.cats[id][0];
+      if (!c) return;
+      var L = LET(c.level), extra = [];
+      if (c.note) extra.push(c.note);
+      if (c.tools && c.tools.length) extra.push('tools: ' + c.tools.join(', '));
+      lines.push('- ' + n + ': ' + L + ' (' + T.grades[L][0] + ')' + (extra.length ? ' — ' + extra.join('; ') : ''));
+      (A.SUBS[id] || []).forEach(function (s) { if (c.subs && c.subs[s[0]] != null) lines.push('    · ' + s[1] + ': ' + LET(c.subs[s[0]])); });
+    });
+    var on = A.FLAGS.filter(function (id) { return d.flags[id] && !(id === 'guardrails' && !d.flags.live_generation && !d.flags.ai_characters); });
+    if (on.length) { lines.push(''); lines.push('Also:'); on.forEach(function (id) { lines.push('- ' + T.flagNames[id][0]); }); }
+    if (d.policy_url) { lines.push(''); lines.push('More about how we use AI: ' + d.policy_url); }
+    return lines.join('\n');
+  }
+  function slug(s) {
+    return (s || 'my-game').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'my-game';
+  }
+  function download(name, text, type) {
+    var blob = new Blob([text], { type: type });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+  function copy(text, msg) {
+    var done = function () { toast(msg || 'Copied to the clipboard.'); };
+    var fallback = function () {
+      var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) { toast('Could not copy. Use the download button instead.'); }
+      ta.remove();
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+  }
+  function toast(msg) {
+    var t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('show'); }, 2400);
+  }
+
+  // ---------- Grade, warnings and code previews ----------
+  function update() {
+    try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* no storage (private mode): fine */ }
+    var d = output();
+    $('live').setAttribute('placement', d.display.placement === 'above' ? 'above' : 'below');   // in the preview the details always open the same way (see the hint)
+    $('live').data = d;
+
+    var r = A.compute(d), box = $('score'), th2 = A.THEMES[state.display.theme] || A.THEMES.neutral;
+    if (!r) {
+      box.innerHTML = '<div class="warn">Every area is set to N/A, so there is nothing to grade.</div>';
+    } else {
+      var floorTxt = '';
+      if (r.floor) {
+        var worst = A.CATS.filter(function (id) { var c = state.categories[id]; return c && +c.weight === 3 && A.catLevel(c) === r.worstPrimary; })
+          .map(function (id) { return T.cats[id][0]; }).join(', ');
+        floorTxt = '<div class="floor"><b>Floor rule applied:</b> the average alone would give ' + LET(r.base) +
+          ', but a core area (' + esc(worst) + ') is rated ' + LET(r.worstPrimary) +
+          ', so the overall grade can\'t be better than ' + r.letter + '.</div>';
+      }
+      box.innerHTML = '<div class="big"><div class="letter" style="background:' + th2.bg[r.index] + ';color:' + th2.fg[r.index] + '">' + r.letter + '</div>' +
+        '<div><b>Overall grade: ' + esc(T.grades[r.letter][0]) + '</b><div style="color:var(--muted);font-size:12.5px">' + esc(T.grades[r.letter][1]) + '</div></div></div>' +
+        '<div class="calc">S = Σ(level × weight) / Σ weight = ' + r.sum + ' / ' + r.weights + ' = ' + r.score.toFixed(2) + ' → ' + LET(r.base) + '</div>' +
+        floorTxt;
+    }
+
+    var w = [];
+    if (!state.title) w.push('Add your game title — it appears on the card.');
+    if (r && r.index >= 2 && !state.policy_url) w.push('From grade C upwards, it\'s a good idea to link a page explaining how you use AI.');
+    if ((state.flags.live_generation || state.flags.ai_characters) && !state.flags.guardrails) w.push('Your game generates content live with AI, but no filters are indicated. Consider explaining your safeguards.');
+    if (state.flags.real_likeness) w.push('You recreate real voices or faces: make sure you have those people\'s consent, and explain it on your AI page.');
+    if (state.policy_url && !/^https?:\/\//i.test(state.policy_url)) w.push('The AI page link must start with https://');
+    var lowered = A.CATS.filter(function (id) { var c = state.categories[id]; return c && +c.weight < presetOf(state.genre, id) && A.catLevel(c) >= 2; });
+    if (lowered.length) w.push('You lowered the weight of ' + lowered.map(function (id) { return T.cats[id][0]; }).join(', ') + ', which uses a lot of AI. That\'s fine if it really is a minor part of your game — the card shows “custom weights” so players know.');
+    $('warnings').innerHTML = w.length ? w.map(function (m) { return '<div class="warn">' + esc(m) + '</div>'; }).join('')
+      : (r ? '<div class="okmsg">Looks good. Your label is ready — go to step 5 to add it to your site.</div>' : '');
+
+    $('code-one').textContent = snippet(true);
+    $('code-script').textContent = '<script src="/ai-disclosure-label.js" defer><' + '/script>';
+    $('code-tag').textContent = '<ai-disclosure-label src="/ai-disclosure.json" ' + tagAttrs(d) + '></ai-disclosure-label>';
+    $('summary').value = summary();
+  }
+
+  // ---------- Sample website preview ----------
+  var siteMode = 'dark';
+  function siteHtml() {
+    var d = output(), dark = siteMode === 'dark';
+    var title = esc(d.title || 'My Game'), studio = esc(d.publisher.name || 'My Studio');
+    var css = 'body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:' + (dark ? '#0d0f14' : '#f6f3ec') + ';color:' + (dark ? '#e9ecf1' : '#1b1d22') + '}' +
+      'header{display:flex;justify-content:space-between;align-items:center;padding:18px 32px;border-bottom:1px solid ' + (dark ? '#232733' : '#e2ddd2') + '}' +
+      'header b{letter-spacing:.08em;text-transform:uppercase}nav{display:flex;gap:22px;font-size:14px;opacity:.8}' +
+      '.hero{min-height:340px;display:grid;place-items:center;text-align:center;padding:40px;background:' + (dark ? 'radial-gradient(circle at 30% 20%,#3a2a6b,#0d0f14 70%)' : 'radial-gradient(circle at 30% 20%,#ffd9a8,#f6f3ec 70%)') + '}' +
+      'h1{font-size:52px;margin:0 0 8px;letter-spacing:-.02em}.cta{display:inline-block;margin-top:18px;padding:12px 22px;border-radius:10px;background:' + (dark ? '#e9ecf1' : '#1b1d22') + ';color:' + (dark ? '#0d0f14' : '#fff') + ';font-weight:700;text-decoration:none}' +
+      'main{max-width:860px;margin:0 auto;padding:40px 32px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}main div{height:120px;border-radius:12px;background:' + (dark ? '#1a1e27' : '#e9e4d8') + '}' +
+      'footer{max-width:1100px;margin:0 auto;padding:32px;border-top:1px solid ' + (dark ? '#232733' : '#e2ddd2') + ';display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-start;font-size:13px}' +
+      'footer .links{display:flex;flex-direction:column;gap:6px;opacity:.75}';
+    return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + title + '</title><style>' + css + '</style></head><body>' +
+      '<header><b>' + title + '</b><nav><span>Game</span><span>News</span><span>Press</span></nav></header>' +
+      '<section class="hero"><div><h1>' + title + '</h1><div style="opacity:.8">Coming soon</div><a class="cta" href="#">Add to wishlist</a></div></section>' +
+      '<main><div></div><div></div><div></div></main>' +
+      '<footer><div class="links"><b>© ' + new Date().getFullYear() + ' ' + studio + '</b><span>Privacy</span><span>Contact</span></div><div>' + snippet() + '</div></footer>' +
+      '</body></html>';
+  }
+  function openPreview() {
+    $('frame').srcdoc = siteHtml();
+    $('modal').classList.add('open');
+    $('btn-close').focus();
+  }
+  function closePreview() { $('modal').classList.remove('open'); $('btn-preview').focus(); }
+
+  // ---------- Buttons ----------
+  $('btn-preview').addEventListener('click', openPreview);
+  $('btn-close').addEventListener('click', closePreview);
+  $('modal').addEventListener('keydown', function (e) { if (e.key === 'Escape') closePreview(); });
+  document.querySelectorAll('[data-site]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      siteMode = b.dataset.site;
+      document.querySelectorAll('[data-site]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      $('frame').srcdoc = siteHtml();
+    });
+  });
+  document.querySelectorAll('[data-bg]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      $('stage').className = 'stage ' + b.dataset.bg;
+      document.querySelectorAll('[data-bg]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    });
+  });
+  document.querySelectorAll('[data-tab]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('[data-tab]').forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); });
+      document.querySelectorAll('[data-panel]').forEach(function (p) { p.hidden = p.dataset.panel !== b.dataset.tab; });
+    });
+  });
+  document.querySelectorAll('[data-copy]').forEach(function (b) {
+    b.addEventListener('click', function () { copy($(b.dataset.copy).textContent); });
+  });
+  $('btn-copy').addEventListener('click', function () { copy(snippet(), 'Code copied. Paste it into your site where the label should appear.'); });
+  $('btn-download').addEventListener('click', function () {
+    download('ai-disclosure-' + slug(state.title) + '.html', snippet(), 'text/html');
+    toast('Downloaded. Open it in a text editor and paste its contents into your site.');
+  });
+  $('btn-dl-json').addEventListener('click', function () { download('ai-disclosure.json', JSON.stringify(output(), null, 2), 'application/json'); toast('ai-disclosure.json downloaded.'); });
+  $('btn-dl-js').addEventListener('click', function () { download('ai-disclosure-label.js', componentCode() + '\n', 'text/javascript'); toast('ai-disclosure-label.js downloaded.'); });
+  $('btn-copy-text').addEventListener('click', function () { copy($('summary').value, 'Text copied. Paste it into your store page.'); });
+  $('btn-save').addEventListener('click', function () {
+    download('ai-disclosure-' + slug(state.title) + '.json', JSON.stringify(output(), null, 2), 'application/json');
+    toast('Progress saved as a .json file. Use “Load” to continue later.');
+  });
+  $('btn-load').addEventListener('click', function () { $('file').click(); });
+  $('file').addEventListener('change', function (e) {
+    var f = e.target.files[0]; if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function () {
+      try { state = normalize(JSON.parse(rd.result)); openSubs = {}; A.CATS.forEach(function (id) { var c = state.categories[id]; if (c && Object.keys(c.subs || {}).length) openSubs[id] = true; }); fill(); update(); toast('Loaded.'); }
+      catch (err) { toast('That file is not valid JSON.'); }
+    };
+    rd.readAsText(f); e.target.value = '';
+  });
+  $('btn-reset').addEventListener('click', function () {
+    if (!window.confirm('Clear all your answers and start over?')) return;
+    state = blank(); naMemory = {}; openSubs = {}; fill(); update(); toast('Form cleared.');
+  });
+
+  fill(); bind(); update();
+})();
+</script>
+</body>
+</html>
